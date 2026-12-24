@@ -3,9 +3,9 @@ const router = express.Router();
 const Subscriber = require("../models/subscriber");
 
 // get all
-router.get("/", (req, res) => {
+router.get("/", async (req, res) => {
   try {
-    const subscribers = Subscriber.find();
+    const subscribers = await Subscriber.find();
     res.json(subscribers);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -14,14 +14,14 @@ router.get("/", (req, res) => {
 
 // get one
 router.get("/:id", getSubscriber, (req, res) => {
-  res.send(req.subscriber);
+  res.send(res.subscriber);
 });
 
 // create one
 router.post("/", async (req, res) => {
   const subscriber = new Subscriber({
-    name: req.body.name,
-    subscribedToChannel: req.body.subscribedToChannel,
+    name: req.body?.name,
+    subscribedToChannel: req.body?.subscribedToChannel,
   });
 
   try {
@@ -34,11 +34,11 @@ router.post("/", async (req, res) => {
 
 // update one
 router.patch("/:id", getSubscriber, async (req, res) => {
-  if (req.body.name != null) {
+  if (req.body?.name != null) {
     res.subscriber.name = req.body.name;
   }
 
-  if (req.body.subscribedToChannel != null) {
+  if (req.body?.subscribedToChannel != null) {
     res.subscriber.subscribedToChannel = req.body.subscribedToChannel;
   }
 
@@ -53,17 +53,17 @@ router.patch("/:id", getSubscriber, async (req, res) => {
 // delete one
 router.delete("/:id", getSubscriber, async (req, res) => {
   try {
-    await res.subscriber.remove();
+    await res.subscriber.deleteOne();
     res.json({ message: "Deleted subscriber." });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-function getSubscriber(req, res, next) {
+async function getSubscriber(req, res, next) {
   let subscriber;
   try {
-    subscriber = Subscriber.findById(req.params.id);
+    subscriber = await Subscriber.findById(req.params.id);
     if (subscriber == null) {
       return res.status(404).json({ message: "Cannot find subscriber." });
     }

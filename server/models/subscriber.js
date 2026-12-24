@@ -3,15 +3,15 @@ const mongoose = require("mongoose");
 const subscribersSchema = new mongoose.Schema({
   name: {
     type: String,
-    require: true,
+    required: true,
   },
   subscribedToChannel: {
     type: String,
-    require: true,
+    required: true,
   },
   subscribeDate: {
     type: Date,
-    require: true,
+    required: true,
     default: Date.now,
   },
 });
